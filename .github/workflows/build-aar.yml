@@ -1,1 +1,37 @@
+name: Build Godot Android AAR
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Check godot-lib.aar
+        run: |
+          ls -la libs/godot-lib.aar
+
+      - name: Build AAR with Gradle
+        run: |
+          gradle assembleRelease --no-daemon
+
+      - name: Upload AAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-google-signin-aar
+          path: build/outputs/aar/*.aar
 
