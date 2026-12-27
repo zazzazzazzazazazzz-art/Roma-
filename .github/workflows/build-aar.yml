@@ -18,20 +18,22 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Check godot-lib.aar
+      - name: Check project files
         run: |
+          ls -la
           ls -la libs/godot-lib.aar
 
-      - name: Build AAR with Gradle
+      - name: Build AAR
         run: |
-          gradle assembleRelease --no-daemon
+          if [ -x "./gradlew" ]; then
+            ./gradlew assembleRelease --no-daemon
+          else
+            gradle assembleRelease --no-daemon
+          fi
 
       - name: Upload AAR artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: godot-google-signin-aar
-          path: build/outputs/aar/*.aar
-
+          path: "**/*.aar"
